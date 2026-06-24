@@ -1,0 +1,29 @@
+[package]
+name = "fugu-serve"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+description = "Fugu as one OpenAI-compatible model endpoint (/v1/chat/completions). The TRINITY coordination loop runs internally; the worker pool is hidden."
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "fugu-serve"
+path = "src/main.rs"
+
+[dependencies]
+fugu-core.workspace = true
+fugu-coordinator.workspace = true
+fugu-conductor.workspace = true
+fugu-workers = { workspace = true, features = ["api"] }
+fugu-router.workspace = true
+fugu-backbone-candle = { path = "../fugu-backbone-candle" }
+axum = "0.7"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "sync", "time"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v4"] }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }

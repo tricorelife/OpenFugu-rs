@@ -1,0 +1,6 @@
+[package]
+name = "fugu-core"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+description = "OpenFugu core types, constants, prompts, and the Router/Worker traits."

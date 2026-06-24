@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="1024" viewBox="0 0 1536 1024">
+<defs>
+  <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+    <path d="M2,2 L10,6 L2,10 Z" fill="#38bdf8"/>
+  </marker>
+  <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+    <feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#000" flood-opacity=".28"/>
+  </filter>
+</defs>
+<rect width="1536" height="1024" fill="#0b1020"/>
+<radialGradient id="glowC" cx="30%" cy="20%" r="70%"><stop offset="0%" stop-color="#38bdf8" stop-opacity=".20"/><stop offset="100%" stop-color="#0b1020" stop-opacity="0"/></radialGradient>
+<radialGradient id="glowA" cx="80%" cy="80%" r="55%"><stop offset="0%" stop-color="#fbbf24" stop-opacity=".13"/><stop offset="100%" stop-color="#0b1020" stop-opacity="0"/></radialGradient>
+<rect width="1536" height="1024" fill="url(#glowC)"/>
+<rect width="1536" height="1024" fill="url(#glowA)"/>
+<line x1="0" y1="0" x2="0" y2="1024" stroke="#26344d" stroke-opacity=".18"/><line x1="64" y1="0" x2="64" y2="1024" stroke="#26344d" stroke-opacity=".18"/><line x1="128" y1="0" x2="128" y2="1024" stroke="#26344d" stroke-opacity=".18"/><line x1="192" y1="0" x2="192" y2="1024" stroke="#26344d" stroke-opacity=".18"/><line x1="256" y1="0" x2="256" y2="1024" stroke="#26344d" stroke-opacity=".18"/><line x1="320" y1="0" x2="320" y2="1024" stroke="#26344d" stroke-opacity=".18"/><line x1="384" y1="0" x2="384" y2="1024" stroke="#26344d" stroke-opacity=".18"/><line x1="448" y1="0" x2="448" y2="1024" stroke="#26344d" stroke-opacity=".18"/><line x1="512" y1="0" x2="512" y2="1024" stroke="#26344d" stroke-opacity=".18"/><line x1="576" y1="0" x2="576" y2="1024" stroke="#26344d" stroke-opacity=".18"/><line x1="640" y1="0" x2="640" y2="1024" stroke="#26344d" stroke-opacity=".18"/><line x1="704" y1="0" x2="704" y2="1024" stroke="#26344d" stroke-opacity=".18"/><line x1="768" y1="0" x2="768" y2="1024" stroke="#26344d" stroke-opacity=".18"/><line x1="832" y1="0" x2="832" y2="1024" stroke="#26344d" stroke-opacity=".18"/><line x1="896" y1="0" x2="896" y2="1024" stroke="#26344d" stroke-opacity=".18"/><line x1="960" y1="0" x2="960" y2="1024" stroke="#26344d" stroke-opacity=".18"/><line x1="1024" y1="0" x2="1024" y2="1024" stroke="#26344d" stroke-opacity=".18"/><line x1="1088" y1="0" x2="1088" y2="1024" stroke="#26344d" stroke-opacity=".18"/><line x1="1152" y1="0" x2="1152" y2="1024" stroke="#26344d" stroke-opacity=".18"/><line x1="1216" y1="0" x2="1216" y2="1024" stroke="#26344d" stroke-opacity=".18"/><line x1="1280" y1="0" x2="1280" y2="1024" stroke="#26344d" stroke-opacity=".18"/><line x1="1344" y1="0" x2="1344" y2="1024" stroke="#26344d" stroke-opacity=".18"/><line x1="1408" y1="0" x2="1408" y2="1024" stroke="#26344d" stroke-opacity=".18"/><line x1="1472" y1="0" x2="1472" y2="1024" stroke="#26344d" stroke-opacity=".18"/><line x1="1536" y1="0" x2="1536" y2="1024" stroke="#26344d" stroke-opacity=".18"/><line x1="0" y1="0" x2="1536" y2="0" stroke="#26344d" stroke-opacity=".18"/><line x1="0" y1="64" x2="1536" y2="64" stroke="#26344d" stroke-opacity=".18"/><line x1="0" y1="128" x2="1536" y2="128" stroke="#26344d" stroke-opacity=".18"/><line x1="0" y1="192" x2="1536" y2="192" stroke="#26344d" stroke-opacity=".18"/><line x1="0" y1="256" x2="1536" y2="256" stroke="#26344d" stroke-opacity=".18"/><line x1="0" y1="320" x2="1536" y2="320" stroke="#26344d" stroke-opacity=".18"/><line x1="0" y1="384" x2="1536" y2="384" stroke="#26344d" stroke-opacity=".18"/><line x1="0" y1="448" x2="1536" y2="448" stroke="#26344d" stroke-opacity=".18"/><line x1="0" y1="512" x2="1536" y2="512" stroke="#26344d" stroke-opacity=".18"/><line x1="0" y1="576" x2="1536" y2="576" stroke="#26344d" stroke-opacity=".18"/><line x1="0" y1="640" x2="1536" y2="640" stroke="#26344d" stroke-opacity=".18"/><line x1="0" y1="704" x2="1536" y2="704" stroke="#26344d" stroke-opacity=".18"/><line x1="0" y1="768" x2="1536" y2="768" stroke="#26344d" stroke-opacity=".18"/><line x1="0" y1="832" x2="1536" y2="832" stroke="#26344d" stroke-opacity=".18"/><line x1="0" y1="896" x2="1536" y2="896" stroke="#26344d" stroke-opacity=".18"/><line x1="0" y1="960" x2="1536" y2="960" stroke="#26344d" stroke-opacity=".18"/><line x1="0" y1="1024" x2="1536" y2="1024" stroke="#26344d" stroke-opacity=".18"/>
+
+<text x="88" y="112" text-anchor="start" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Arial, sans-serif" font-size="62" font-weight="900" fill="#f8fafc">
+<tspan x="88" dy="0">真实异构池：DeepSeek + 通义</tspan>
+</text>
+<rect x="74" y="210" width="980" height="640" rx="18" fill="#050816" fill-opacity="1" stroke="#38bdf8" stroke-width="3" />
+<circle cx="102" cy="238" r="7" fill="#fb7185"/>
+<circle cx="126" cy="238" r="7" fill="#fbbf24"/>
+<circle cx="150" cy="238" r="7" fill="#34d399"/>
+<text x="108" y="292" text-anchor="start" font-family="SFMono-Regular, Menlo, Consolas, monospace" font-size="27" font-weight="500" fill="#f8fafc">
+<tspan x="108" dy="0">[serve] worker pool: API (2 slots)</tspan>
+<tspan x="108" dy="37.26">deepseek-chat@https://api.deepseek.com/v1</tspan>
+<tspan x="108" dy="37.26">qwen-plus@https://dashscope.aliyuncs.com/compatible-mode/v1</tspan>
+<tspan x="108" dy="37.26">[serve] router: candle Qwen3-0.6B + trained head</tspan>
+<tspan x="108" dy="37.26"></tspan>
+<tspan x="108" dy="37.26">curl /v1/chat/completions</tspan>
+<tspan x="108" dy="37.26">问：法国的首都是哪？</tspan>
+<tspan x="108" dy="37.26">答：The capital of France is Paris.</tspan>
+<tspan x="108" dy="37.26">model: fugu · fugu_turns: 2 · 3 秒</tspan>
+</text>
+<rect x="1110" y="303" width="10" height="5" fill="#38bdf8" opacity=".55"/><rect x="1400" y="303" width="10" height="5" fill="#38bdf8" opacity=".55"/><rect x="1110" y="319" width="10" height="5" fill="#38bdf8" opacity=".55"/><rect x="1400" y="319" width="10" height="5" fill="#38bdf8" opacity=".55"/><rect x="1110" y="335" width="10" height="5" fill="#38bdf8" opacity=".55"/><rect x="1400" y="335" width="10" height="5" fill="#38bdf8" opacity=".55"/><rect x="1110" y="351" width="10" height="5" fill="#38bdf8" opacity=".55"/><rect x="1400" y="351" width="10" height="5" fill="#38bdf8" opacity=".55"/><rect x="1110" y="367" width="10" height="5" fill="#38bdf8" opacity=".55"/><rect x="1400" y="367" width="10" height="5" fill="#38bdf8" opacity=".55"/><rect x="1110" y="383" width="10" height="5" fill="#38bdf8" opacity=".55"/><rect x="1400" y="383" width="10" height="5" fill="#38bdf8" opacity=".55"/><rect x="1120" y="285" width="280" height="116" rx="18" fill="#0f172a" fill-opacity="1" stroke="#38bdf8" stroke-width="3" />
+<text x="1260" y="355" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Arial, sans-serif" font-size="26" font-weight="700" fill="#f8fafc">
+<tspan x="1260" dy="0">Qwen3 Router</tspan>
+</text>
+<rect x="1135" y="480" width="250" height="86" rx="16" fill="#101827" fill-opacity="1" stroke="#34d399" stroke-width="2" />
+<text x="1260" y="522" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Arial, sans-serif" font-size="26" font-weight="800" fill="#f8fafc">
+<tspan x="1260" dy="0">DeepSeek</tspan>
+</text>
+<text x="1260" y="562" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Arial, sans-serif" font-size="18" font-weight="500" fill="#b8c3d9">
+<tspan x="1260" dy="0">worker endpoint</tspan>
+</text>
+<rect x="1135" y="600" width="250" height="86" rx="16" fill="#101827" fill-opacity="1" stroke="#fbbf24" stroke-width="2" />
+<text x="1260" y="642" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Arial, sans-serif" font-size="26" font-weight="800" fill="#f8fafc">
+<tspan x="1260" dy="0">通义</tspan>
+</text>
+<text x="1260" y="682" text-anchor="middle" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Arial, sans-serif" font-size="18" font-weight="500" fill="#b8c3d9">
+<tspan x="1260" dy="0">worker endpoint</tspan>
+</text>
+<rect x="1150" y="750" width="227.50000000000003" height="56" rx="14" fill="#101a2c" fill-opacity="1" stroke="#a78bfa" stroke-width="2" />
+<text x="1173" y="782" text-anchor="start" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Arial, sans-serif" font-size="30" font-weight="700" fill="#a78bfa">
+<tspan x="1173" dy="0">keys hidden</tspan>
+</text>
+<line x1="1260" y1="401" x2="1260" y2="480" stroke="#34d399" stroke-width="4" stroke-opacity="1"  marker-end="url(#arrow)"/>
+<line x1="1260" y1="401" x2="1260" y2="600" stroke="#fbbf24" stroke-width="4" stroke-opacity="1"  marker-end="url(#arrow)"/>
+
+</svg>

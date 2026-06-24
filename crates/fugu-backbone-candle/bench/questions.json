@@ -1,0 +1,43 @@
+{
+  "note": "Ground-truth benchmark for routing experiments. answers = case-insensitive substrings; any match = correct. 3 domains chosen to expose model complementarity.",
+  "questions": [
+    {"id": "m01", "domain": "math", "q": "A bookstore sells 3 books at $12 each and 2 notebooks at $5 each. Total cost in dollars? Reply with only the number.", "answers": ["46"]},
+    {"id": "m02", "domain": "math", "q": "If x + 7 = 22, what is 3x? Reply with only the number.", "answers": ["45"]},
+    {"id": "m03", "domain": "math", "q": "A car travels 240 km on 16 liters. Kilometers per liter? Reply with only the number.", "answers": ["15"]},
+    {"id": "m04", "domain": "math", "q": "What is 15% of 80? Reply with only the number.", "answers": ["12"]},
+    {"id": "m05", "domain": "math", "q": "Sum of the first 5 prime numbers? Reply with only the number.", "answers": ["28"]},
+    {"id": "m06", "domain": "math", "q": "2 to the power of 10? Reply with only the number.", "answers": ["1024"]},
+    {"id": "m07", "domain": "math", "q": "How many minutes are in 2.5 hours? Reply with only the number.", "answers": ["150"]},
+    {"id": "m08", "domain": "math", "q": "If 5 workers build a wall in 12 days, how many days for 10 workers at the same rate? Reply with only the number.", "answers": ["6"]},
+    {"id": "m09", "domain": "math", "q": "The average of 10, 20, and 30? Reply with only the number.", "answers": ["20"]},
+    {"id": "m10", "domain": "math", "q": "A $80 item at 25% off costs how many dollars? Reply with only the number.", "answers": ["60"]},
+    {"id": "m11", "domain": "math", "q": "A right triangle has legs 3 and 4. Length of the hypotenuse? Reply with only the number.", "answers": ["5"]},
+    {"id": "m12", "domain": "math", "q": "How many seconds are in one hour? Reply with only the number.", "answers": ["3600"]},
+
+    {"id": "z01", "domain": "zh", "q": "《红楼梦》的作者是谁？只回答姓名。", "answers": ["曹雪芹"]},
+    {"id": "z02", "domain": "zh", "q": "唐朝的首都（古称）是哪座城市？只回答城市名。", "answers": ["长安"]},
+    {"id": "z03", "domain": "zh", "q": "“一年之计在于春”的下一句是什么？", "answers": ["一日之计在于晨"]},
+    {"id": "z04", "domain": "zh", "q": "中国最长的河流是哪一条？只回答名称。", "answers": ["长江"]},
+    {"id": "z05", "domain": "zh", "q": "“床前明月光”这首诗的作者是谁？只回答姓名。", "answers": ["李白"]},
+    {"id": "z06", "domain": "zh", "q": "中国的国宝动物是什么？只回答动物名。", "answers": ["大熊猫", "熊猫"]},
+    {"id": "z07", "domain": "zh", "q": "孔子是哪个学派的创始人？只回答学派名。", "answers": ["儒家"]},
+    {"id": "z08", "domain": "zh", "q": "农历新年又称什么节？只回答名称。", "answers": ["春节"]},
+    {"id": "z09", "domain": "zh", "q": "“桂林山水甲天下”说的是哪个自治区的风景？只回答自治区名。", "answers": ["广西"]},
+    {"id": "z10", "domain": "zh", "q": "成语“守株待兔”出自哪本古籍？只回答书名。", "answers": ["韩非子"]},
+    {"id": "z11", "domain": "zh", "q": "中国古代四大发明中，用于书写的纸是谁改进的？只回答姓名。", "answers": ["蔡伦"]},
+    {"id": "z12", "domain": "zh", "q": "“塞翁失马”这个成语的下半句是什么？", "answers": ["焉知非福"]},
+
+    {"id": "c01", "domain": "code", "q": "In Python, which list method adds an item to the end? Reply with only the method name.", "answers": ["append"]},
+    {"id": "c02", "domain": "code", "q": "In Python, what does len([]) return? Reply with only the number.", "answers": ["0"]},
+    {"id": "c03", "domain": "code", "q": "In Python, does bool('') return True or False? Reply with one word.", "answers": ["false"]},
+    {"id": "c04", "domain": "code", "q": "Which Python keyword defines a function? Reply with only the keyword.", "answers": ["def"]},
+    {"id": "c05", "domain": "code", "q": "In Python, what is 'abc'[::-1]? Reply with only the result.", "answers": ["cba"]},
+    {"id": "c06", "domain": "code", "q": "Which Python built-in type stores key-value pairs? Reply with only the type name.", "answers": ["dict"]},
+    {"id": "c07", "domain": "code", "q": "What does HTTP status code 404 mean? Reply with two words.", "answers": ["not found"]},
+    {"id": "c08", "domain": "code", "q": "Time complexity of binary search in big-O? Reply with the notation only.", "answers": ["log n", "logn"]},
+    {"id": "c09", "domain": "code", "q": "Which SQL keyword retrieves rows from a table? Reply with only the keyword.", "answers": ["select"]},
+    {"id": "c10", "domain": "code", "q": "In Python, list(range(3)) produces what list? Reply with only the list.", "answers": ["[0, 1, 2]", "[0,1,2]"]},
+    {"id": "c11", "domain": "code", "q": "Which Python keyword catches exceptions (paired with try)? Reply with only the keyword.", "answers": ["except"]},
+    {"id": "c12", "domain": "code", "q": "What is 0b1010 in decimal? Reply with only the number.", "answers": ["10"]}
+  ]
+}

@@ -1,0 +1,31 @@
+[package]
+name = "fugu-backbone-candle"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+description = "candle Qwen3-0.6B Backbone for the TRINITY router: loads the base model + the SVF-adapted embed/layer-26 matrices, returns the penultimate-token hidden state."
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "verify37"
+path = "src/bin/verify37.rs"
+
+[[bin]]
+name = "bench-real"
+path = "src/bin/bench_real.rs"
+
+[[bin]]
+name = "dump-features"
+path = "src/bin/dump_features.rs"
+
+[dependencies]
+fugu-core.workspace = true
+fugu-router.workspace = true
+fugu-workers = { workspace = true, features = ["api"] }
+candle-core = "0.10"
+candle-nn = "0.10"
+candle-transformers = "0.10"
+tokenizers = "0.21"
+serde_json = "1"

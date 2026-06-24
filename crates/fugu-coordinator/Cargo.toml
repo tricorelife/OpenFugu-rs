@@ -1,0 +1,13 @@
+[package]
+name = "fugu-coordinator"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+description = "TRINITY per-step coordination loop (step_trinity): route -> role inject -> worker dispatch -> verifier/max-turn termination."
+
+[dependencies]
+fugu-core.workspace = true
+regex.workspace = true
+
+[dev-dependencies]
+fugu-workers.workspace = true

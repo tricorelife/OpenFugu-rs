@@ -1,0 +1,21 @@
+# Rust build artifacts (target is multi-GB — never commit)
+/target
+**/target
+
+# fetched third-party material — NEVER commit (model weights / fixtures)
+artifacts/
+*.npy
+*.safetensors
+models/
+checkpoints/
+
+# secrets — credentials only ever come from env vars
+.env
+*.key
+*_key*
+secrets*
+
+# local outputs / OS cruft
+*.log
+.DS_Store
+**/.DS_Store

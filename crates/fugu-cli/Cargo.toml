@@ -1,0 +1,16 @@
+[package]
+name = "fugu-cli"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+description = "OpenFugu CLI — Phase 0 offline entry points (Conductor self-test, TRINITY mock demo)."
+
+[[bin]]
+name = "openfugu"
+path = "src/main.rs"
+
+[dependencies]
+fugu-core.workspace = true
+fugu-workers.workspace = true
+fugu-conductor.workspace = true
+fugu-coordinator.workspace = true

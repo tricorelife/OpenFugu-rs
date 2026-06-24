@@ -1,0 +1,21 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+edition = "2021"
+license = "Apache-2.0"
+version = "0.1.0"
+
+# OpenFugu Rust port — Phase 0 (pure-logic layer, zero ML/network deps).
+# Mirrors openfugu/mini.py (Coordinator / step_trinity) and openfugu/ultra.py
+# (Conductor 3-list DAG parser + executor). The faithfulness of these layers is
+# validated by tests ported 1:1 from the Python --self-test assertions.
+
+[workspace.dependencies]
+regex = "1"
+fugu-core = { path = "crates/fugu-core" }
+fugu-workers = { path = "crates/fugu-workers" }
+fugu-conductor = { path = "crates/fugu-conductor" }
+fugu-coordinator = { path = "crates/fugu-coordinator" }
+fugu-router = { path = "crates/fugu-router" }

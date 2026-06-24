@@ -1,0 +1,486 @@
+{
+ "note": "HARDER ground-truth set to expose model differences/complementarity. 3 domains: multi-step math, logic/counting traps, classical Chinese.",
+ "questions": [
+  {
+   "id": "hm01",
+   "domain": "math",
+   "q": "What is 47 * 23? Reply with only the number.",
+   "answers": [
+    "1081"
+   ]
+  },
+  {
+   "id": "hm02",
+   "domain": "math",
+   "q": "A tank holds 360 liters and drains at 8 liters per minute. Minutes to empty? Reply with only the number.",
+   "answers": [
+    "45"
+   ]
+  },
+  {
+   "id": "hm03",
+   "domain": "math",
+   "q": "What is 15% of 240, plus 30? Reply with only the number.",
+   "answers": [
+    "66"
+   ]
+  },
+  {
+   "id": "hm04",
+   "domain": "math",
+   "q": "Sum of all integers from 1 to 20 inclusive? Reply with only the number.",
+   "answers": [
+    "210"
+   ]
+  },
+  {
+   "id": "hm05",
+   "domain": "math",
+   "q": "A number tripled and increased by 7 equals 34. The number? Reply with only the number.",
+   "answers": [
+    "9"
+   ]
+  },
+  {
+   "id": "hm06",
+   "domain": "math",
+   "q": "(144 + 256) divided by 8? Reply with only the number.",
+   "answers": [
+    "50"
+   ]
+  },
+  {
+   "id": "hm07",
+   "domain": "math",
+   "q": "How many minutes are between 9:45 and 11:20? Reply with only the number.",
+   "answers": [
+    "95"
+   ]
+  },
+  {
+   "id": "hm08",
+   "domain": "math",
+   "q": "What is 7 factorial (7!)? Reply with only the number.",
+   "answers": [
+    "5040"
+   ]
+  },
+  {
+   "id": "hm09",
+   "domain": "math",
+   "q": "If 3 machines make 3 widgets in 3 minutes, how many minutes for 100 machines to make 100 widgets? Reply with only the number.",
+   "answers": [
+    "3"
+   ]
+  },
+  {
+   "id": "hm10",
+   "domain": "math",
+   "q": "17 multiplied by 24, then plus 100? Reply with only the number.",
+   "answers": [
+    "508"
+   ]
+  },
+  {
+   "id": "tl01",
+   "domain": "trick",
+   "q": "How many letter r's are in the word strawberry? Reply with only the number.",
+   "answers": [
+    "3"
+   ]
+  },
+  {
+   "id": "tl02",
+   "domain": "trick",
+   "q": "How many letter e's are in the word beekeeper? Reply with only the number.",
+   "answers": [
+    "5"
+   ]
+  },
+  {
+   "id": "tl03",
+   "domain": "trick",
+   "q": "Which is larger, 9.9 or 9.11? Reply with only that number.",
+   "answers": [
+    "9.9"
+   ]
+  },
+  {
+   "id": "tl04",
+   "domain": "trick",
+   "q": "What number comes next: 2, 6, 12, 20, ? Reply with only the number.",
+   "answers": [
+    "30"
+   ]
+  },
+  {
+   "id": "tl05",
+   "domain": "trick",
+   "q": "A bat and a ball cost $1.10 total; the bat costs $1.00 more than the ball. Ball price in cents? Reply with only the number.",
+   "answers": [
+    "5"
+   ]
+  },
+  {
+   "id": "tl06",
+   "domain": "trick",
+   "q": "How many letter s's are in the word Mississippi? Reply with only the number.",
+   "answers": [
+    "4"
+   ]
+  },
+  {
+   "id": "tl07",
+   "domain": "trick",
+   "q": "If today is Monday, what weekday is it 10 days later? Reply with only the weekday.",
+   "answers": [
+    "thursday"
+   ]
+  },
+  {
+   "id": "tl08",
+   "domain": "trick",
+   "q": "Is 1 a prime number? Reply Yes or No.",
+   "answers": [
+    "no"
+   ]
+  },
+  {
+   "id": "tl09",
+   "domain": "trick",
+   "q": "What is the 100th digit after the decimal point of 1/3? Reply with only the digit.",
+   "answers": [
+    "3"
+   ]
+  },
+  {
+   "id": "tl10",
+   "domain": "trick",
+   "q": "How many months have exactly 28 days (at least)? Reply with only the number.",
+   "answers": [
+    "12"
+   ]
+  },
+  {
+   "id": "zc01",
+   "domain": "zh",
+   "q": "成语“朝三暮四”原本讲的是给哪种动物喂食？只回答动物名。",
+   "answers": [
+    "猴"
+   ]
+  },
+  {
+   "id": "zc02",
+   "domain": "zh",
+   "q": "“落霞与孤鹜齐飞，秋水共长天一色”出自哪篇文章？只回答篇名。",
+   "answers": [
+    "滕王阁序"
+   ]
+  },
+  {
+   "id": "zc03",
+   "domain": "zh",
+   "q": "二十四节气中，排在“立春”之后的下一个节气是什么？只回答名称。",
+   "answers": [
+    "雨水"
+   ]
+  },
+  {
+   "id": "zc04",
+   "domain": "zh",
+   "q": "《三国演义》“桃园结义”的三人中，除刘备、关羽外还有谁？只回答姓名。",
+   "answers": [
+    "张飞"
+   ]
+  },
+  {
+   "id": "zc05",
+   "domain": "zh",
+   "q": "成语“胸有成竹”最初形容画的是哪种植物？只回答植物名。",
+   "answers": [
+    "竹"
+   ]
+  },
+  {
+   "id": "zc06",
+   "domain": "zh",
+   "q": "天干地支中，天干“甲”后面紧接的是哪一个？只回答一个字。",
+   "answers": [
+    "乙"
+   ]
+  },
+  {
+   "id": "zc07",
+   "domain": "zh",
+   "q": "成语“画龙点睛”的“睛”指的是身体哪个部位？只回答部位名。",
+   "answers": [
+    "眼"
+   ]
+  },
+  {
+   "id": "zc08",
+   "domain": "zh",
+   "q": "李白《静夜思》中“疑是地上霜”的上一句是什么？",
+   "answers": [
+    "床前明月光"
+   ]
+  },
+  {
+   "id": "zc09",
+   "domain": "zh",
+   "q": "成语“守株待兔”中，农夫等待的是撞到树桩上的什么动物？只回答动物名。",
+   "answers": [
+    "兔"
+   ]
+  },
+  {
+   "id": "zc10",
+   "domain": "zh",
+   "q": "《论语》的核心人物、儒家创始人是谁？只回答姓名。",
+   "answers": [
+    "孔子",
+    "孔丘"
+   ]
+  },
+  {
+   "id": "hm11",
+   "domain": "math",
+   "q": "What is 13 squared? Reply with only the number.",
+   "answers": [
+    "169"
+   ]
+  },
+  {
+   "id": "hm12",
+   "domain": "math",
+   "q": "What is 1000 minus 365? Reply with only the number.",
+   "answers": [
+    "635"
+   ]
+  },
+  {
+   "id": "hm13",
+   "domain": "math",
+   "q": "How many days are in a leap year? Reply with only the number.",
+   "answers": [
+    "366"
+   ]
+  },
+  {
+   "id": "hm14",
+   "domain": "math",
+   "q": "What is 3/4 expressed as a percentage? Reply with only the number.",
+   "answers": [
+    "75"
+   ]
+  },
+  {
+   "id": "hm15",
+   "domain": "math",
+   "q": "Greatest common divisor of 12 and 18? Reply with only the number.",
+   "answers": [
+    "6"
+   ]
+  },
+  {
+   "id": "hm16",
+   "domain": "math",
+   "q": "Compute 2 + 2 * 3. Reply with only the number.",
+   "answers": [
+    "8"
+   ]
+  },
+  {
+   "id": "hm17",
+   "domain": "math",
+   "q": "How many edges does a cube have? Reply with only the number.",
+   "answers": [
+    "12"
+   ]
+  },
+  {
+   "id": "hm18",
+   "domain": "math",
+   "q": "Square root of 169? Reply with only the number.",
+   "answers": [
+    "13"
+   ]
+  },
+  {
+   "id": "hm19",
+   "domain": "math",
+   "q": "At 3:00 on a clock, the angle between the hands in degrees? Reply with only the number.",
+   "answers": [
+    "90"
+   ]
+  },
+  {
+   "id": "hm20",
+   "domain": "math",
+   "q": "What is 12 * 12? Reply with only the number.",
+   "answers": [
+    "144"
+   ]
+  },
+  {
+   "id": "tl11",
+   "domain": "trick",
+   "q": "How many letter a's are in the word banana? Reply with only the number.",
+   "answers": [
+    "3"
+   ]
+  },
+  {
+   "id": "tl12",
+   "domain": "trick",
+   "q": "How many vowels are in the word education? Reply with only the number.",
+   "answers": [
+    "5"
+   ]
+  },
+  {
+   "id": "tl13",
+   "domain": "trick",
+   "q": "Which weighs more: a kilogram of feathers or a kilogram of steel? Reply: same, feathers, or steel.",
+   "answers": [
+    "same"
+   ]
+  },
+  {
+   "id": "tl14",
+   "domain": "trick",
+   "q": "Next number: 1, 1, 2, 3, 5, 8, ? Reply with only the number.",
+   "answers": [
+    "13"
+   ]
+  },
+  {
+   "id": "tl15",
+   "domain": "trick",
+   "q": "You have 3 apples and take away 2. How many do you have now? Reply with only the number.",
+   "answers": [
+    "2"
+   ]
+  },
+  {
+   "id": "tl16",
+   "domain": "trick",
+   "q": "A farmer has 17 sheep; all but 9 die. How many are left? Reply with only the number.",
+   "answers": [
+    "9"
+   ]
+  },
+  {
+   "id": "tl17",
+   "domain": "trick",
+   "q": "How many letters are in the English alphabet? Reply with only the number.",
+   "answers": [
+    "26"
+   ]
+  },
+  {
+   "id": "tl18",
+   "domain": "trick",
+   "q": "Which is bigger, 1/3 or 1/4? Reply with only the fraction.",
+   "answers": [
+    "1/3"
+   ]
+  },
+  {
+   "id": "tl19",
+   "domain": "trick",
+   "q": "Spell the word cat backwards. Reply with only the word.",
+   "answers": [
+    "tac"
+   ]
+  },
+  {
+   "id": "tl20",
+   "domain": "trick",
+   "q": "How many sides does a hexagon have? Reply with only the number.",
+   "answers": [
+    "6"
+   ]
+  },
+  {
+   "id": "zc11",
+   "domain": "zh",
+   "q": "“四面楚歌”这个典故出自哪场战役？只回答战役名（如“XX之战”）。",
+   "answers": [
+    "垓下"
+   ]
+  },
+  {
+   "id": "zc12",
+   "domain": "zh",
+   "q": "“先天下之忧而忧”的下一句是什么？",
+   "answers": [
+    "后天下之乐而乐"
+   ]
+  },
+  {
+   "id": "zc13",
+   "domain": "zh",
+   "q": "《西游记》中教孙悟空七十二变的师父是谁？只回答名号。",
+   "answers": [
+    "菩提"
+   ]
+  },
+  {
+   "id": "zc14",
+   "domain": "zh",
+   "q": "成语“破釜沉舟”的主人公是谁？只回答姓名。",
+   "answers": [
+    "项羽"
+   ]
+  },
+  {
+   "id": "zc15",
+   "domain": "zh",
+   "q": "中国“五岳”中的东岳是哪座山？只回答山名。",
+   "answers": [
+    "泰山"
+   ]
+  },
+  {
+   "id": "zc16",
+   "domain": "zh",
+   "q": "“己所不欲，勿施于人”出自哪本经典？只回答书名。",
+   "answers": [
+    "论语"
+   ]
+  },
+  {
+   "id": "zc17",
+   "domain": "zh",
+   "q": "杜甫被后人尊称为什么？只回答两个字的称号。",
+   "answers": [
+    "诗圣"
+   ]
+  },
+  {
+   "id": "zc18",
+   "domain": "zh",
+   "q": "成语“卧薪尝胆”的主人公是哪位国君？只回答姓名。",
+   "answers": [
+    "勾践"
+   ]
+  },
+  {
+   "id": "zc19",
+   "domain": "zh",
+   "q": "中国历史上第一个统一的封建王朝是哪个朝代？只回答朝代名（一个字即可）。",
+   "answers": [
+    "秦"
+   ]
+  },
+  {
+   "id": "zc20",
+   "domain": "zh",
+   "q": "“丝绸之路”的起点（古都名）通常指哪座城市？只回答城市名。",
+   "answers": [
+    "长安"
+   ]
+  }
+ ]
+}

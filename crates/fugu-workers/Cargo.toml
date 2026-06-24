@@ -1,0 +1,15 @@
+[package]
+name = "fugu-workers"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+description = "OpenFugu worker pool: the Worker trait impls. Phase 0 ships the offline mock pools; the OpenAI-compatible ApiWorker is behind the `api` feature."
+
+[features]
+api = ["dep:reqwest", "dep:serde", "dep:serde_json"]
+
+[dependencies]
+fugu-core.workspace = true
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"], optional = true }
+serde = { version = "1", features = ["derive"], optional = true }
+serde_json = { version = "1", optional = true }

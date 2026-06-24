@@ -1,0 +1,17 @@
+[package]
+name = "fugu-train"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+description = "Gradient-free self-training of a TRINITY coordinator (mock world): an evolution strategy learns feature->specialist routing, chance -> optimal."
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "train-trinity"
+path = "src/bin/train_trinity.rs"
+
+[[bin]]
+name = "eval-orchestration"
+path = "src/bin/eval_orchestration.rs"
