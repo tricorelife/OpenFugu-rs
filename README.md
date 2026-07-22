@@ -28,7 +28,7 @@ The repository contains two execution paths:
 | Worker backends | OpenAI-compatible HTTP providers, local Hugging Face Qwen3 directories, and an in-process development mock |
 | Fugu-Ultra | Upstream three-list DSL, validation, dependency ordering, visibility injection, heuristic or model-backed planning |
 | Head replacement | Upstream-compatible one-dimensional `.npy` head replacement; JSON arrays are also accepted |
-| Training primitives | Tested sep-CMA-ES optimizer with ask/tell support; the upstream Conductor GRPO training stack is not ported |
+| Training | Tested sep-CMA-ES ask/tell optimizer, backbone-free proof, and real per-step numeric-answer rollout trainer; Conductor GRPO/TRL remains external |
 
 ### Router parity check
 
@@ -114,6 +114,7 @@ routing after `fetch`, enable these settings together:
 
 ```toml
 [router]
+require_real = true
 model_dir = "artifacts/qwen3-0.6b"
 head_path = "artifacts/router_head.safetensors"
 adapted_weights_path = "artifacts/checkpoints"
@@ -130,6 +131,12 @@ max_turns = 5
 invalid dtype, shape, or layout is an error. `model_path` is retained only for
 compatibility with the earlier Rust prototype.
 
+`router.require_real = true` is the production safety gate: startup then
+requires the local Candle backbone, a strict `head_path`, and (when
+`apply_svf = true`) the adapted-matrix directory. The equivalent one-shot CLI
+flag is `--require-real-router`. Without either setting, the deterministic mock
+backbone and random-head fallbacks remain available for development tests.
+
 ### Worker choices
 
 Choose one worker backend for a run.
@@ -141,6 +148,7 @@ cargo run --release -- serve \
   --config config/default.toml \
   --local-models "/models/Qwen3-0.6B,/models/Qwen3-1.7B" \
   --local-max-concurrent 1 \
+  --require-real-router \
   --require-workers
 ```
 
@@ -191,6 +199,41 @@ The upstream `.npy` vector is one-dimensional, finite, and has
 (10,240 values at the default dimensions). A JSON array of numbers is accepted
 as a convenience.
 
+### Head training
+
+The offline proof from upstream `train_trinity.py` is a single command:
+
+```bash
+cargo run --release -- train-mock \
+  --iterations 60 \
+  --output trinity_mock.npy
+```
+
+For deployable 10,240-value heads, `train-head` evaluates every sep-CMA-ES
+candidate with the complete deterministic per-step Coordinator loop. Tasks may
+be a JSON array or JSONL and contain `question` plus a numeric `answer`:
+
+```json
+{"question":"If 8 boxes hold 9 items each, how many items?","answer":"#### 72"}
+```
+
+```bash
+cargo run --release -- train-head \
+  --config config/production.example.toml \
+  --tasks gsm8k-small.jsonl \
+  --local-models "/models/Qwen3-0.6B,/models/Qwen3-1.7B" \
+  --generations 6 \
+  --max-turns 4 \
+  --output trinity_perstep.npy
+```
+
+`train-head` requires a strict real local router and non-mock workers by
+default. `--adaptive-k K` fixes one reproducible random k-of-n availability
+mask per task and reuses it for the baseline and every candidate. Explicit
+`--allow-development-router` and `--allow-mock-workers` flags exist only for
+plumbing tests. Candidate evaluation is sequential to keep CPU/F32 memory use
+bounded; a full 10,240-dimensional run is compute-intensive.
+
 ## CLI
 
 ```bash
@@ -220,6 +263,9 @@ cargo run --release -- ultra \
 
 # Print resolved configuration; literal worker API keys are redacted.
 cargo run --release -- config --config config/default.toml
+
+# Inspect real per-step head-training controls.
+cargo run --release -- train-head --help
 ```
 
 ## HTTP API
@@ -271,6 +317,10 @@ cargo test --all-targets
 cargo test --doc
 cargo clippy --all-targets -- -D warnings
 cargo build --release
+
+# Opt-in model-backed regression after `fetch` (loads real Qwen3 artifacts).
+FUGUFORK_ARTIFACTS=artifacts cargo test --lib \
+  verification::tests::verifies_real_artifacts_from_environment -- --ignored
 ```
 
 No fixed test count is documented because it changes as coverage grows. Tests
@@ -289,9 +339,10 @@ server validation/authentication, artifact integrity, and sep-CMA-ES.
 - The local Qwen3 worker is a deterministic CPU/F32 greedy generator. It is a
   real inference path, but it is not a high-throughput GPU serving engine and
   does not implement sampling controls such as temperature or top-p.
-- The sep-CMA-ES optimizer is implemented, including an asynchronous-friendly
-  ask/tell API. Upstream Conductor GRPO/TRL training has not been ported to
-  Rust and still requires a separate training stack and suitable compute.
+- The sep-CMA-ES optimizer, mock proof, and real numeric-answer per-step head
+  trainer are implemented. Upstream Conductor GRPO/TRL training has not been
+  ported to Rust and still requires a separate training stack and suitable
+  compute.
 - The in-process mock router/worker path exists for development only. Configure
   the real artifacts and a real worker backend before evaluating answer quality.
 

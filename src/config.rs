@@ -86,6 +86,12 @@ fn default_max_inflight() -> usize {
 /// Router model configuration
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct RouterConfig {
+    /// Refuse development fallbacks and require a complete local OpenFugu
+    /// artifact set (`model_dir`, `head_path`, and, when `apply_svf=true`,
+    /// `adapted_weights_path`). Enable this for production serving.
+    #[serde(default)]
+    pub require_real: bool,
+
     /// Legacy path to a joint `(worker, role)` head safetensors file.
     ///
     /// New deployments should use `head_path`; this field remains for
@@ -147,6 +153,7 @@ pub struct RouterConfig {
 impl Default for RouterConfig {
     fn default() -> Self {
         Self {
+            require_real: false,
             model_path: None,
             model_dir: None,
             head_path: None,
@@ -161,6 +168,44 @@ impl Default for RouterConfig {
             max_turns: default_max_turns(),
             svf: SvfConfig::default(),
         }
+    }
+}
+
+impl RouterConfig {
+    /// Validate mutually exclusive backends and the opt-in production artifact
+    /// contract before any large model files are opened.
+    pub fn validate_runtime(&self) -> crate::Result<()> {
+        if self.model_dir.is_some() && self.inference_url.is_some() {
+            return Err(crate::FuguError::Config(
+                "router.model_dir and router.inference_url are mutually exclusive".to_string(),
+            ));
+        }
+
+        if !self.require_real {
+            return Ok(());
+        }
+
+        if self.model_dir.is_none() {
+            return Err(crate::FuguError::Config(
+                "router.require_real=true requires router.model_dir (the local Candle backbone)"
+                    .to_string(),
+            ));
+        }
+        if self.head_path.is_none() {
+            return Err(crate::FuguError::Config(
+                "router.require_real=true requires router.head_path (the published or trained head)"
+                    .to_string(),
+            ));
+        }
+        if self.apply_svf && self.adapted_weights_path.is_none() {
+            return Err(crate::FuguError::Config(
+                "router.require_real=true with router.apply_svf=true requires \
+                 router.adapted_weights_path"
+                    .to_string(),
+            ));
+        }
+
+        Ok(())
     }
 }
 
@@ -334,5 +379,73 @@ impl AppConfig {
             Some(p) => Self::from_file(p),
             None => Ok(Self::default()),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn development_router_allows_explicit_fallbacks() {
+        RouterConfig::default()
+            .validate_runtime()
+            .expect("development defaults remain runnable");
+    }
+
+    #[test]
+    fn strict_router_requires_local_backbone_and_head() {
+        let mut config = RouterConfig {
+            require_real: true,
+            ..RouterConfig::default()
+        };
+        let error = config
+            .validate_runtime()
+            .expect_err("strict mode must reject the mock backbone");
+        assert!(error.to_string().contains("model_dir"));
+
+        config.model_dir = Some("model".into());
+        let error = config
+            .validate_runtime()
+            .expect_err("strict mode must reject a random head");
+        assert!(error.to_string().contains("head_path"));
+
+        config.head_path = Some("head.safetensors".into());
+        let error = config
+            .validate_runtime()
+            .expect_err("strict adapted mode needs the adapted matrices");
+        assert!(error.to_string().contains("adapted_weights_path"));
+
+        config.adapted_weights_path = Some("checkpoints".into());
+        config
+            .validate_runtime()
+            .expect("the complete strict artifact contract is valid");
+    }
+
+    #[test]
+    fn strict_base_router_can_disable_adaptation() {
+        let config = RouterConfig {
+            require_real: true,
+            model_dir: Some("model".into()),
+            head_path: Some("head.safetensors".into()),
+            apply_svf: false,
+            ..RouterConfig::default()
+        };
+        config
+            .validate_runtime()
+            .expect("base-model verification does not need adapted matrices");
+    }
+
+    #[test]
+    fn local_and_remote_backbones_are_mutually_exclusive() {
+        let config = RouterConfig {
+            model_dir: Some("model".into()),
+            inference_url: Some("http://127.0.0.1:9000".to_string()),
+            ..RouterConfig::default()
+        };
+        let error = config
+            .validate_runtime()
+            .expect_err("two backbone sources are ambiguous");
+        assert!(error.to_string().contains("mutually exclusive"));
     }
 }

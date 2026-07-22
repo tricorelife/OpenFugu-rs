@@ -18,7 +18,7 @@ use std::sync::Arc;
 
 use fugufork::{
     config::{WorkerConfig, WorkersConfig},
-    types::{WorkflowDescriptor, WorkerId},
+    types::{WorkerId, WorkflowDescriptor},
     ultra::{DagExecutor, LocalConductor, UltraOrchestrator},
     workers::WorkerPool,
 };
@@ -190,32 +190,53 @@ async fn local_conductor_scales_to_a_single_worker_pool() {
         .await
         .expect("ultra run succeeds with one worker");
 
-    assert!(result
-        .workflow
-        .model_ids
-        .iter()
-        .all(|&m| m == 0), "a one-worker pool can only use slot 0");
+    assert!(
+        result.workflow.model_ids.iter().all(|&m| m == 0),
+        "a one-worker pool can only use slot 0"
+    );
     assert!(!result.final_text.is_empty());
+}
+
+/// Regression guard for a real defect: `LocalConductor` authors generic
+/// subtasks ("produce a first, complete answer to the query") that never
+/// restate the question, so if the executor drops the query the whole Ultra
+/// line becomes unanswerable — every worker is asked about "the query" without
+/// ever being told what it is. Asserted over the real planner + HTTP path.
+#[tokio::test]
+async fn the_planned_pipeline_delivers_the_user_question_to_every_step() {
+    let server = marker_server().await;
+    let orchestrator = UltraOrchestrator::new(LocalConductor, http_executor(&server, 3));
+    orchestrator.run(QUERY).await.expect("ultra run succeeds");
+
+    let prompts = received_prompts(&server).await;
+    assert!(!prompts.is_empty(), "the planner produced at least one step");
+
+    for (i, prompt) in prompts.iter().enumerate() {
+        assert!(
+            prompt.contains(QUERY),
+            "step {i} was dispatched without the user question:\n{prompt}"
+        );
+    }
 }
 
 // -------------------------------------------------------------- error paths
 
 #[tokio::test]
-async fn workflow_referencing_a_missing_worker_slot_is_rejected() {
+async fn workflow_worker_slots_wrap_modulo_pool_size() {
     let workflow = WorkflowDescriptor {
         model_ids: vec![0, 7], // pool only has 3 slots
         subtasks: vec!["a".to_string(), "b".to_string()],
         access_list: vec![vec![], vec![0]],
     };
 
-    let err = mock_executor(3)
+    let result = mock_executor(3)
         .execute(&workflow, QUERY)
         .await
-        .expect_err("slot 7 does not exist");
-    let msg = err.to_string();
+        .expect("upstream maps authored slots modulo the available pool");
+    assert_eq!(result.steps[1].agent_id, 1, "7 % 3 = 1");
     assert!(
-        msg.contains('7') && msg.contains('3'),
-        "error should name the bad slot and the pool size, got: {msg}"
+        result.steps[1].reply.contains("w1"),
+        "the wrapped step should execute on worker w1"
     );
 }
 
@@ -384,17 +405,23 @@ async fn each_step_is_handed_only_its_declared_dependencies() {
     let prompts = received_prompts(&server).await;
     assert_eq!(prompts.len(), 4, "one request per step");
 
+    let workflow = diamond_workflow();
     // access_list = [[], [0], [0], [1, 2]]
     let expected: [&[usize]; 4] = [&[], &[0], &[0], &[1, 2]];
 
     for (i, prompt) in prompts.iter().enumerate() {
         for j in 0..4usize {
-            let tag = format!("<result_from_step_{j}>");
+            let agent = workflow.model_ids[j];
+            let subtask_tag = format!(
+                "<Subtask assigned to Agent {agent}>{}</Subtask assigned to Agent {agent}>",
+                workflow.subtasks[j]
+            );
+            let reply_tag = format!("<Agent {agent} response>REPLY#{j}</Agent {agent} response>");
             let should_see = expected[i].contains(&j);
             assert_eq!(
-                prompt.contains(&tag),
+                prompt.contains(&subtask_tag),
                 should_see,
-                "step {i} {} step {j}'s result (access_list says {:?})",
+                "step {i} {} step {j}'s subtask (access_list says {:?})",
                 if should_see {
                     "should have been handed"
                 } else {
@@ -402,18 +429,23 @@ async fn each_step_is_handed_only_its_declared_dependencies() {
                 },
                 expected[i]
             );
+            assert_eq!(
+                prompt.contains(&reply_tag),
+                should_see,
+                "step {i} visibility for step {j}'s reply must match access_list"
+            );
         }
     }
 
     // The sink reaches step 0 only transitively, never directly.
     assert!(
-        !prompts[3].contains("<result_from_step_0>"),
+        !prompts[3].contains("ROOT-TASK") && !prompts[3].contains("REPLY#0"),
         "the sink must not be given the root's result directly"
     );
 }
 
 #[tokio::test]
-async fn every_step_receives_the_query_and_only_its_own_subtask() {
+async fn every_step_receives_the_query_its_subtask_and_only_authorized_context() {
     let server = marker_server().await;
     let workflow = diamond_workflow();
     http_executor(&server, 3)
@@ -423,20 +455,24 @@ async fn every_step_receives_the_query_and_only_its_own_subtask() {
 
     let prompts = received_prompts(&server).await;
 
+    let expected: [&[usize]; 4] = [&[], &[0], &[0], &[1, 2]];
     for (i, prompt) in prompts.iter().enumerate() {
+        // Regression guard: planners are not required to restate the question
+        // inside each subtask (LocalConductor authors "answer the query"), so
+        // dropping the query here makes every step unanswerable.
         assert!(
             prompt.contains(QUERY),
-            "step {i} should always receive the original query"
+            "step {i} must receive the original user question"
         );
         assert!(
-            prompt.contains(&workflow.subtasks[i]),
+            prompt.contains(&format!("Your subtask: {}", workflow.subtasks[i])),
             "step {i} should receive its own subtask"
         );
         for (j, other) in workflow.subtasks.iter().enumerate() {
-            if i != j {
+            if i != j && !expected[i].contains(&j) {
                 assert!(
                     !prompt.contains(other),
-                    "step {i} must not be given step {j}'s subtask"
+                    "step {i} must not be given unauthorized step {j}'s subtask"
                 );
             }
         }
@@ -467,23 +503,19 @@ async fn steps_are_dispatched_in_declaration_order_after_their_producers() {
     let prompts = received_prompts(&server).await;
     assert_eq!(prompts.len(), 3, "one request per step");
 
-    let order: Vec<&str> = prompts
+    for (prompt, expected) in prompts
         .iter()
-        .map(|p| {
-            ["TASK-ALPHA", "TASK-BETA", "TASK-GAMMA"]
-                .into_iter()
-                .find(|name| p.contains(name))
-                .unwrap_or("UNKNOWN")
-        })
-        .collect();
-
-    assert_eq!(order, vec!["TASK-ALPHA", "TASK-BETA", "TASK-GAMMA"]);
+        .zip(["TASK-ALPHA", "TASK-BETA", "TASK-GAMMA"])
+    {
+        assert!(prompt.contains(&format!("Your subtask: {expected}")));
+    }
 
     // Every producer had already replied by the time its consumer ran.
-    assert!(!prompts[0].contains("<result_from_step_"));
+    assert!(!prompts[0].contains("<Agent "));
     assert!(prompts[1].contains("REPLY#"), "step 1 got step 0's reply");
     assert!(
-        prompts[2].contains("<result_from_step_0>") && prompts[2].contains("<result_from_step_1>"),
+        prompts[2].contains("<Agent 0 response>")
+            && prompts[2].matches("<Agent 0 response>").count() == 2,
         "step 2 got both producers' replies"
     );
 }

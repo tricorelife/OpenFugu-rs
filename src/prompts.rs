@@ -69,8 +69,9 @@ pub const CONDUCTOR_SYSTEM_PROMPT: &str =
      'model_id: [...]', 'subtasks: [...]', and 'access_list: [...]'. \
      You may reason first, but all three lists must appear.";
 
-/// System prompt used for each Ultra worker step (shares the base worker prompt).
-pub const ULTRA_STEP_SYSTEM_PROMPT: &str = SYSTEM_PROMPT;
+// NOTE: Ultra worker steps intentionally send a single user message with no
+// system prompt (see `ultra::build_step_messages`), so the former
+// `ULTRA_STEP_SYSTEM_PROMPT` alias was removed rather than left dangling.
 
 /// Role names in index order (Python: solver/thinker/verifier)
 pub const ROLE_NAMES: [&str; 3] = ["Worker", "Thinker", "Verifier"];

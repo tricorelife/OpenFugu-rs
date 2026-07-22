@@ -26,6 +26,11 @@ enable_cors = true
 # api_key_env = "FUGUFORK_API_KEY"
 
 [router]
+# Production safety gate. When true, startup refuses the deterministic mock
+# backbone and random-head fallbacks. The CLI flag --require-real-router also
+# enables it for one invocation.
+require_real = false
+
 # Real local Candle router (enable all three paths after `fugufork fetch`):
 # model_dir = "artifacts/qwen3-0.6b"
 # head_path = "artifacts/router_head.safetensors"

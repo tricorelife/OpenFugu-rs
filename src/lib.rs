@@ -38,6 +38,7 @@ pub mod server;
 pub mod train;
 pub mod types;
 pub mod ultra;
+pub mod verification;
 pub mod workers;
 
 pub use config::AppConfig;

@@ -498,6 +498,8 @@ impl TrinityRouter {
     /// pool must pass its IDs in the same order as the configured pool. This
     /// prevents a successful route from failing later with `InvalidWorkerId`.
     pub fn load_with_worker_ids(config: &RouterConfig, worker_ids: Vec<WorkerId>) -> Result<Self> {
+        config.validate_runtime()?;
+
         if config.hidden_dim == 0 {
             return Err(FuguError::Config(
                 "router.hidden_dim must be greater than zero".to_string(),
@@ -534,6 +536,29 @@ impl TrinityRouter {
             .as_ref()
             .or(config.model_path.as_ref())
             .map(|p| SafetensorsMetadata::from_path(p));
+
+        if !config.require_real {
+            if config.model_dir.is_some()
+                && config.head_path.is_none()
+                && config.model_path.is_none()
+            {
+                warn!(
+                    "A real Candle backbone was configured without a router head; \
+                     routing will use random development weights. Set head_path or \
+                     enable require_real."
+                );
+            }
+            if config.head_path.is_some()
+                && config.model_dir.is_none()
+                && config.inference_url.is_none()
+            {
+                warn!(
+                    "A real router head was configured without a real/remote backbone; \
+                     routing will use deterministic mock hidden states. Set model_dir or \
+                     enable require_real."
+                );
+            }
+        }
 
         // `head_path` is the published bias-free 10-row OpenFugu head and is
         // strict: an explicitly configured production artifact must load.
@@ -584,12 +609,6 @@ impl TrinityRouter {
                 ),
             }
         };
-
-        if config.model_dir.is_some() && config.inference_url.is_some() {
-            return Err(FuguError::Config(
-                "router.model_dir and router.inference_url are mutually exclusive".to_string(),
-            ));
-        }
 
         let inference: Arc<dyn InferenceEngine> = if let Some(model_dir) = config.model_dir.as_ref()
         {
@@ -1101,9 +1120,7 @@ pub fn format_reference_thoughts(thoughts: &[String]) -> String {
     for (i, thought) in thoughts.iter().enumerate() {
         out.push_str(&format!(
             "<reference_thought_{}>\n{}\n</reference_thought_{}>\n\n",
-            i + 1,
-            thought,
-            i + 1,
+            i, thought, i,
         ));
     }
     out
@@ -1366,6 +1383,14 @@ mod tests {
         let (stripped, thoughts) = extract_think_blocks("before<THINK>hidden</THINK>after");
         assert_eq!(stripped, "beforeafter");
         assert_eq!(thoughts, vec!["hidden"]);
+    }
+
+    #[test]
+    fn test_reference_thought_formatter_is_zero_based_like_coordinator() {
+        let formatted = format_reference_thoughts(&["first".into(), "second".into()]);
+        assert!(formatted.contains("<reference_thought_0>\nfirst\n</reference_thought_0>"));
+        assert!(formatted.contains("<reference_thought_1>\nsecond\n</reference_thought_1>"));
+        assert!(!formatted.contains("reference_thought_2"));
     }
 
     #[test]

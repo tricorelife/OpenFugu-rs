@@ -9,28 +9,24 @@
 //! closure `FnMut(&[f64]) -> f64`. It is dependency-light and fully tested on
 //! synthetic objectives.
 //!
-//! ## Scope boundary
+//! The generic optimizer is paired with two complete evaluators:
 //!
-//! The optimizer is real and converges. Wiring the *actual* fitness — a
-//! per-step [`coordinate_perstep`](crate::conductor::Conductor::coordinate_perstep)
-//! rollout scored by a reward model — requires a real inference backend (GPU),
-//! which the current mock-inference build does not provide. Plug your rollout
-//! reward into the `fitness` closure to train against real trajectories:
+//! * [`mock`] ports OpenFugu's backbone-free specialist-routing proof.
+//! * [`rollout`] replaces each candidate head, runs the real per-step
+//!   Coordinator over numeric-answer tasks, and feeds negative terminal
+//!   accuracy back through the asynchronous-friendly ask/tell API.
 //!
-//! ```no_run
-//! use fugufork::train::{SepCmaEs, CmaOptions};
-//! // dim = num_workers * num_roles * hidden_dim (the head weight count)
-//! let mut es = SepCmaEs::new(vec![0.0; 48], 0.3, CmaOptions::default());
-//! let (best, score) = es.optimize(|head| {
-//!     // TODO: overlay `head` onto the router, run a rollout, return -reward
-//!     head.iter().map(|x| x * x).sum::<f64>()
-//! }, 50);
-//! let _ = (best, score);
-//! ```
+//! The `fugufork train-head` CLI writes the best 10,240-value head as `.npy`.
+//! It still needs a configured real worker pool (and suitable compute) for
+//! meaningful answer-quality training; the optimizer and rollout plumbing do
+//! not manufacture worker capabilities.
 //!
 //! Expensive rollouts can instead be evaluated concurrently through the
 //! ask/tell interface.  [`SepCmaEs::ask`] samples one complete generation and
 //! [`SepCmaEs::tell`] accepts the finished evaluations in any order.
+
+pub mod mock;
+pub mod rollout;
 
 use crate::error::{FuguError, Result};
 use ndarray_rand::rand::rngs::StdRng;

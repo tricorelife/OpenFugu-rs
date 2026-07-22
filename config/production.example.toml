@@ -1,0 +1,27 @@
+# Strict local OpenFugu router configuration.
+#
+# First download the published artifacts:
+#   cargo run --release -- fetch --output artifacts
+#
+# Supply real workers separately with --local-models or [[workers.pool]].
+
+[router]
+require_real = true
+model_dir = "artifacts/qwen3-0.6b"
+head_path = "artifacts/router_head.safetensors"
+adapted_weights_path = "artifacts/checkpoints"
+apply_svf = true
+max_sequence_length = 2048
+hidden_dim = 1024
+num_workers = 7
+num_roles = 3
+max_turns = 5
+
+[workers]
+timeout_secs = 60
+max_concurrent = 10
+
+[conductor]
+enabled = true
+max_depth = 5
+max_nodes = 5

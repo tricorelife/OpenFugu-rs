@@ -24,7 +24,7 @@ use std::sync::Arc;
 use tracing::{debug, info, warn};
 
 use crate::error::{FuguError, Result};
-use crate::prompts::{CONDUCTOR_SYSTEM_PROMPT, ULTRA_STEP_SYSTEM_PROMPT};
+use crate::prompts::CONDUCTOR_SYSTEM_PROMPT;
 use crate::types::{AgentRole, Message, UltraResult, WorkerId, WorkflowDescriptor, WorkflowStep};
 use crate::workers::WorkerPool;
 
@@ -598,7 +598,8 @@ fn extract_tag(text: &str, tag: &str) -> Option<String> {
 /// Executes a [`WorkflowDescriptor`] against a worker pool in topological order.
 pub struct DagExecutor {
     workers: Arc<WorkerPool>,
-    /// Ordered worker IDs; `model_ids[i]` indexes into this list.
+    /// Ordered worker IDs; `model_ids[i]` maps into this list modulo its
+    /// length, matching upstream OpenFugu's replaceable-slot behavior.
     worker_ids: Vec<WorkerId>,
 }
 
@@ -616,8 +617,10 @@ impl DagExecutor {
         self.worker_ids.len()
     }
 
-    /// Execute the workflow for `query`, returning the sink step's reply plus
-    /// every intermediate step.
+    /// Execute the workflow, returning the sink step's reply plus every
+    /// intermediate step. The query stays in this public signature because
+    /// planning and execution are commonly called together; upstream workers
+    /// receive the authored subtask and explicitly visible predecessor context.
     pub async fn execute(&self, workflow: &WorkflowDescriptor, query: &str) -> Result<UltraResult> {
         validate_workflow(workflow)?;
 
@@ -627,12 +630,21 @@ impl DagExecutor {
                 "no workers available for DAG execution".into(),
             ));
         }
+
+        // Authored slots are reduced modulo the pool, matching upstream's
+        // replaceable-slot behavior. That must not happen silently: a planner
+        // naming an agent the pool does not have is a planning defect, and
+        // swallowing it makes bad plans indistinguishable from good ones.
+        let pool_len = self.worker_ids.len();
         for (i, &m) in workflow.model_ids.iter().enumerate() {
-            if m >= self.worker_ids.len() {
-                return Err(FuguError::Conductor(format!(
-                    "step {i} uses worker slot {m} but only {} workers exist",
-                    self.worker_ids.len()
-                )));
+            if m >= pool_len {
+                warn!(
+                    step = i,
+                    authored_slot = m,
+                    resolved_slot = m % pool_len,
+                    pool = pool_len,
+                    "workflow names a worker slot outside the pool; wrapping modulo pool size"
+                );
             }
         }
 
@@ -643,13 +655,20 @@ impl DagExecutor {
 
         for idx in order {
             let deps = &workflow.access_list[idx];
-            let visible: Vec<(usize, &str)> = deps
+            let visible: Vec<VisibleStep<'_>> = deps
                 .iter()
-                .filter_map(|&j| replies[j].as_deref().map(|r| (j, r)))
+                .filter_map(|&j| {
+                    replies[j].as_deref().map(|reply| VisibleStep {
+                        agent_id: workflow.model_ids[j] % pool_len,
+                        subtask: &workflow.subtasks[j],
+                        reply,
+                    })
+                })
                 .collect();
 
             let messages = build_step_messages(query, &workflow.subtasks[idx], &visible);
-            let worker_id = &self.worker_ids[workflow.model_ids[idx]];
+            let resolved_slot = workflow.model_ids[idx] % pool_len;
+            let worker_id = &self.worker_ids[resolved_slot];
 
             debug!(step = idx, worker = %worker_id, deps = ?deps, "Ultra step dispatch");
 
@@ -668,7 +687,7 @@ impl DagExecutor {
         let steps: Vec<WorkflowStep> = (0..n)
             .map(|idx| WorkflowStep {
                 idx,
-                agent_id: workflow.model_ids[idx],
+                agent_id: workflow.model_ids[idx] % self.worker_ids.len(),
                 subtask: workflow.subtasks[idx].clone(),
                 sees: workflow.access_list[idx].clone(),
                 reply: replies[idx].clone().unwrap_or_default(),
@@ -710,6 +729,9 @@ pub fn topo_order(workflow: &WorkflowDescriptor) -> Result<Vec<usize>> {
 
     // Ready set processed in ascending index order for a stable result.
     let mut ready: Vec<usize> = (0..n).filter(|&i| indeg[i] == 0).collect();
+    // Sort before the first pop too; otherwise an all-independent workflow
+    // starts with its highest authored index.
+    ready.sort_unstable_by(|a, b| b.cmp(a));
     let mut order = Vec::with_capacity(n);
 
     while let Some(node) = ready.pop() {
@@ -732,31 +754,45 @@ pub fn topo_order(workflow: &WorkflowDescriptor) -> Result<Vec<usize>> {
     Ok(order)
 }
 
-/// Build the `[system, user]` message pair for a single Ultra step.
-fn build_step_messages(query: &str, subtask: &str, visible: &[(usize, &str)]) -> Vec<Message> {
-    let mut user = String::new();
-    user.push_str("<query>\n");
-    user.push_str(query);
-    user.push_str("\n</query>\n\n");
+#[derive(Debug, Clone, Copy)]
+struct VisibleStep<'a> {
+    /// The slot that actually ran the step, i.e. the authored id already
+    /// reduced modulo the pool size. Prompts and [`WorkflowStep::agent_id`]
+    /// must agree, otherwise a wrapped plan reports two different agents for
+    /// the same step.
+    agent_id: usize,
+    subtask: &'a str,
+    reply: &'a str,
+}
 
-    for (j, reply) in visible {
-        user.push_str(&format!(
-            "<result_from_step_{j}>\n{reply}\n</result_from_step_{j}>\n\n"
-        ));
+/// Build the single user message used by the Ultra executor.
+///
+/// The message has three parts, in order:
+///
+/// 1. the original user question — a subtask like "produce a first answer to
+///    the query" is meaningless without it, and planners are not required to
+///    restate the question inside every subtask;
+/// 2. the subtask/response pair of every explicitly visible predecessor;
+/// 3. this step's own authored subtask.
+fn build_step_messages(query: &str, subtask: &str, visible: &[VisibleStep<'_>]) -> Vec<Message> {
+    let mut user = format!("USER QUESTION:\n{}\n", query.trim());
+
+    if !visible.is_empty() {
+        user.push_str("\nContext from earlier agents:");
+        for step in visible {
+            user.push_str(&format!(
+                "\n<Subtask assigned to Agent {agent}>{subtask}</Subtask assigned to Agent {agent}>\
+                 \n<Agent {agent} response>{reply}</Agent {agent} response>",
+                agent = step.agent_id,
+                subtask = step.subtask,
+                reply = step.reply.trim(),
+            ));
+        }
+        user.push('\n');
     }
 
-    user.push_str("<your_subtask>\n");
-    user.push_str(subtask);
-    user.push_str("\n</your_subtask>\n");
-    user.push_str(
-        "Complete only your subtask above, using the query and any provided \
-         earlier results. Respond with the result of your subtask.",
-    );
-
-    vec![
-        Message::system(ULTRA_STEP_SYSTEM_PROMPT),
-        Message::user(user),
-    ]
+    user.push_str(&format!("\nYour subtask: {subtask}"));
+    vec![Message::user(user)]
 }
 
 /// Build the prompt consumed by a real Conductor model.
@@ -1021,10 +1057,17 @@ mod tests {
             access_list: vec![vec![], vec![0], vec![0], vec![1, 2]],
         };
         let order = topo_order(&wf).unwrap();
-        // 0 first, 3 last; 1 and 2 in the middle.
-        assert_eq!(order[0], 0);
-        assert_eq!(order[3], 3);
-        assert!(order.contains(&1) && order.contains(&2));
+        assert_eq!(order, vec![0, 1, 2, 3]);
+    }
+
+    #[test]
+    fn test_topo_order_preserves_independent_authored_steps() {
+        let wf = WorkflowDescriptor {
+            model_ids: vec![0, 0, 0],
+            subtasks: vec!["a".into(), "b".into(), "c".into()],
+            access_list: vec![vec![], vec![], vec![]],
+        };
+        assert_eq!(topo_order(&wf).unwrap(), vec![0, 1, 2]);
     }
 
     #[test]
@@ -1064,15 +1107,43 @@ mod tests {
 
     #[test]
     fn test_build_step_messages_includes_context() {
-        let visible = [(0usize, "prior answer")];
+        let visible = [VisibleStep {
+            agent_id: 3,
+            subtask: "Solve it.",
+            reply: " prior answer ",
+        }];
         let msgs = build_step_messages("What is 2+2?", "Critique it.", &visible);
-        assert_eq!(msgs.len(), 2);
-        assert_eq!(msgs[0].role, crate::types::Role::System);
-        assert_eq!(msgs[1].role, crate::types::Role::User);
-        assert!(msgs[1].content.contains("What is 2+2?"));
-        assert!(msgs[1].content.contains("prior answer"));
-        assert!(msgs[1].content.contains("result_from_step_0"));
-        assert!(msgs[1].content.contains("Critique it."));
+        assert_eq!(msgs.len(), 1);
+        assert_eq!(msgs[0].role, crate::types::Role::User);
+        assert!(msgs[0]
+            .content
+            .contains("<Subtask assigned to Agent 3>Solve it.</Subtask assigned to Agent 3>"));
+        assert!(msgs[0]
+            .content
+            .contains("<Agent 3 response>prior answer</Agent 3 response>"));
+        assert!(msgs[0].content.contains("Your subtask: Critique it."));
+        assert!(
+            msgs[0].content.contains("What is 2+2?"),
+            "the user question must reach every step"
+        );
+    }
+
+    /// Regression guard. A subtask such as "answer the query" is unusable on its
+    /// own, so even a source step with no predecessors must still be told what
+    /// the user actually asked.
+    #[test]
+    fn test_build_step_messages_without_context_still_carries_the_query() {
+        let msgs = build_step_messages("What is 2+2?", "Solve it.", &[]);
+        assert_eq!(msgs.len(), 1);
+        assert_eq!(msgs[0].role, crate::types::Role::User);
+        assert!(
+            msgs[0].content.contains("What is 2+2?"),
+            "a source step must still receive the user question, got: {}",
+            msgs[0].content
+        );
+        assert!(msgs[0].content.contains("Your subtask: Solve it."));
+        // No predecessors, so no agent context block.
+        assert!(!msgs[0].content.contains("<Agent "));
     }
 
     #[test]
