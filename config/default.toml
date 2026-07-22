@@ -1,0 +1,93 @@
+# FuguFork example configuration
+# ================================
+#
+# As checked in, this file starts without external credentials or weight paths.
+# `serve` therefore uses the development mock router backend and mock worker pool,
+# which is useful for API/plumbing checks. Follow the commented production
+# sections below after running:
+#
+#   cargo run --release -- fetch --output artifacts
+
+[server]
+# CLI --host/--port override these values only when supplied.
+host = "127.0.0.1"
+port = 8000
+
+# Bounds the entire orchestration request, not each individual worker call.
+timeout_secs = 120
+max_inflight = 32
+
+# CORS is permissive when enabled. Keep loopback binding or configure auth
+# before exposing the service.
+enable_cors = true
+
+# Names the environment variable holding the inbound bearer token for /v1/*.
+# /health remains public. If omitted, FUGUFORK_API_KEY is used when present.
+# api_key_env = "FUGUFORK_API_KEY"
+
+[router]
+# Real local Candle router (enable all three paths after `fugufork fetch`):
+# model_dir = "artifacts/qwen3-0.6b"
+# head_path = "artifacts/router_head.safetensors"
+# adapted_weights_path = "artifacts/checkpoints"
+
+# The published OpenFugu adaptation replaces the eight routing-relevant
+# matrices. With model_dir set, apply_svf=true requires adapted_weights_path.
+# It is ignored by the mock/remote inference backends.
+apply_svf = true
+
+# Alternative hidden-state backend; mutually exclusive with model_dir.
+# inference_url = "http://127.0.0.1:9000"
+# inference_api_key = "..."
+
+# Published router dimensions: seven ordered worker slots plus three roles.
+hidden_dim = 1024
+num_workers = 7
+num_roles = 3
+max_turns = 5
+max_sequence_length = 2048
+
+# `model_path` and [router.svf] belong to the earlier Rust prototype and remain
+# accepted for compatibility. Production OpenFugu artifacts use head_path plus
+# adapted_weights_path above.
+
+[workers]
+# Applies to outbound OpenAI-compatible HTTP calls.
+timeout_secs = 60
+
+# Maximum concurrent calls to each configured HTTP worker. For CLI local
+# models, use --local-max-concurrent (default 1) instead.
+max_concurrent = 10
+
+# Leave the pool empty to use the in-process mock, or pass
+#   --local-models "/models/Qwen3-A,/models/Qwen3-B"
+# to load local CPU/F32 Candle workers. Local models cannot be combined with
+# [[workers.pool]]. Use --require-workers to forbid the mock fallback.
+
+# HTTP worker template. Repeat this block exactly `router.num_workers` times;
+# array order is the router-slot order. Prefer api_key_env to a literal key.
+#
+# [[workers.pool]]
+# id = "slot-0-openai"
+# name = "OpenAI worker"
+# provider = "openai"
+# model = "gpt-4o"
+# api_key_env = "OPENAI_API_KEY"
+# api_url = "https://api.openai.com/v1" # optional for known providers
+#
+# [workers.pool.options]
+# reasoning_effort = "medium"
+
+# Other built-in provider defaults include anthropic, gemini/google, mistral,
+# together, groq, deepseek, and openrouter. Any OpenAI-compatible service can
+# be used by setting api_url explicitly.
+
+[conductor]
+enabled = true
+
+# Fugu-Ultra planner. This is a worker-pool ID, not a provider model name.
+# Omit it to use the deterministic local solve -> critique -> synthesize plan.
+# dag_model = "slot-0-openai"
+
+max_depth = 5
+max_nodes = 5

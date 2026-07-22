@@ -1,0 +1,72 @@
+[package]
+name = "fugufork"
+version = "0.1.0"
+edition = "2021"
+description = "Rust rewrite of OpenFugu — an open-source LLM orchestration engine inspired by Sakana AI's Fugu/TRINITY"
+license = "Apache-2.0"
+readme = "README.md"
+
+[dependencies]
+# Async runtime
+tokio = { version = "1", features = ["full"] }
+
+# HTTP server
+axum = { version = "0.7", features = ["json", "query"] }
+axum-extra = { version = "0.9", features = ["typed-header"] }
+tower = { version = "0.4" }
+tower-http = { version = "0.5", features = ["cors", "trace"] }
+
+# HTTP client
+reqwest = { version = "0.12", features = ["json", "stream"] }
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+
+# Numerical computation (linear head, SVF)
+ndarray = { version = "0.16", features = ["serde"] }
+ndarray-rand = "0.15"
+rand = "0.8"
+
+# Local Qwen3-0.6B router backbone
+candle-core = "0.10"
+candle-nn = "0.10"
+candle-transformers = "0.10"
+tokenizers = "0.21"
+
+# CLI
+clap = { version = "4", features = ["derive", "env"] }
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+
+# Error handling
+anyhow = "1"
+thiserror = "1"
+
+# Utilities
+uuid = { version = "1", features = ["v4"] }
+chrono = { version = "0.4", features = ["serde"] }
+async-trait = "0.1"
+futures = "0.3"
+tokio-stream = { version = "0.1", features = ["sync"] }
+bytes = "1"
+sha2 = "0.10"
+
+[dev-dependencies]
+tokio-test = "0.4"
+wiremock = "0.6"
+
+[[bin]]
+name = "fugufork"
+path = "src/main.rs"
+
+[lib]
+name = "fugufork"
+path = "src/lib.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
